@@ -14,11 +14,11 @@ const Login: React.FC = () => {
   const navigation = useNavigation<any>();
 
   const handleUserLogin = () => {
-    navigation.navigate("AvailCanteen"); // Navigasi ke AvailCanteen
+    navigation.navigate("Login");
   };
 
   const handleCanteenLogin = () => {
-    navigation.navigate("BottomTabs"); // Navigasi ke CanteenOption (CanteenChoose tidak ditemukan)
+    navigation.navigate("CanteenLogin");
   };
 
   return (
@@ -58,7 +58,7 @@ const Login: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Color.white,
+    backgroundColor: Color.background,
     alignItems: "center",
     justifyContent: "center",
   },

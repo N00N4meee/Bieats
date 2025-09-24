@@ -7,19 +7,28 @@ import {
   Platform,
   StatusBar,
 } from "react-native";
+import { useNavigation } from "@react-navigation/native";
 import OrderCard from "./OrderCard";
-import { useOrders } from "../OrderContext/OrderContext";
+import Header from "../HeadbarNavbar/Headbar";
+import { useOrders } from "../../data/OrderContext";
 import Color from "../../config/color";
 
 const IncomingOrders: React.FC = () => {
+  const navigation = useNavigation();
   const { orders, updateOrderStatus } = useOrders();
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerText}>Canteen Menu</Text>
-      </View>
-      <ScrollView style={styles.scrollContainer} contentContainerStyle={{ paddingBottom: 100 }}>
+      <Header
+        title="Incoming Orders"
+        showBackButton
+        onBackPress={() => navigation.goBack()}
+      />
+
+      <ScrollView
+        style={styles.scrollContainer}
+        contentContainerStyle={{ paddingBottom: 100 }}
+      >
         {orders.length > 0 ? (
           orders.map((order) => (
             <OrderCard
@@ -43,19 +52,7 @@ const IncomingOrders: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Color.white,
-  },
-  header: {
-    paddingTop:
-      Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 20 : 0,
-    backgroundColor: Color.primary,
-    padding: 20,
-    alignItems: "center",
-  },
-  headerText: {
-    color: Color.white,
-    fontSize: 20,
-    fontWeight: "bold",
+    backgroundColor: Color.background,
   },
   scrollContainer: {
     flex: 1,

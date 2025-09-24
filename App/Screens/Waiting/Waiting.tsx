@@ -7,7 +7,7 @@ const OrderStatusScreen = () => {
   const navigation = useNavigation<any>();
 
   const handlePress = () => {
-    navigation.navigate("AvailCanteen");
+    navigation.navigate("Home");
   };
 
   return (

@@ -10,20 +10,26 @@
     "splash": {
       "image": "./App/assets/Logo/Logo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#EE1111"
+      "backgroundColor": "#800000"
     },
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./App/assets/Logo/Logo.png",
-        "backgroundColor": "#EE1111"
+        "foregroundImage": "./App/assets/Logo/Thumbnail.png",
+        "backgroundColor": "#800000"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.n0n4mee.Bieats"
     },
     "web": {
       "favicon": "./App/assets/Logo/Logo.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "bf499666-fdc7-464c-9566-500afa5ce33d"
+      }
     }
   }
 }

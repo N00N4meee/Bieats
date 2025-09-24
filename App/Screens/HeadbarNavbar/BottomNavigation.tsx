@@ -1,5 +1,12 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  SafeAreaView,
+  Platform,
+} from "react-native";
 import CanteenMenu from "../CanteenMenu/CanteenMenu";
 import IncomingOrders from "../IncomingOrders/IncomingOrders";
 import Color from "../../config/color";
@@ -8,8 +15,10 @@ const BottomNavigation = () => {
   const [activeScreen, setActiveScreen] = useState("Menu");
 
   return (
-    <View style={styles.container}>
-      {activeScreen === "Menu" ? <CanteenMenu /> : <IncomingOrders />}
+    <SafeAreaView style={styles.container}>
+      <View style={{ flex: 1 }}>
+        {activeScreen === "Menu" ? <CanteenMenu /> : <IncomingOrders />}
+      </View>
 
       <View style={styles.bottomNav}>
         <TouchableOpacity
@@ -19,7 +28,7 @@ const BottomNavigation = () => {
           ]}
           onPress={() => setActiveScreen("Menu")}
         >
-          <Text style={styles.navText}> Menu</Text>
+          <Text style={styles.navText}>Menu 🍴</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -29,25 +38,26 @@ const BottomNavigation = () => {
           ]}
           onPress={() => setActiveScreen("Orders")}
         >
-          <Text style={styles.navText}> Orders</Text>
+          <Text style={styles.navText}>Orders 🧾</Text>
         </TouchableOpacity>
       </View>
-    </View>
+
+      {/* Optional spacer untuk Android agar aman dari tombol sistem */}
+      {Platform.OS === "android" && <View style={styles.navBarSpacer} />}
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: Color.background,
   },
   bottomNav: {
     flexDirection: "row",
     justifyContent: "space-around",
     backgroundColor: Color.primary,
     paddingVertical: 10,
-    position: "absolute",
-    bottom: 0,
-    width: "100%",
   },
   navButton: {
     padding: 10,
@@ -58,9 +68,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   navText: {
-    color: Color.black,
+    color: Color.white,
     fontSize: 16,
     fontWeight: "bold",
+  },
+  navBarSpacer: {
+    height: 40, // tinggi spacer agar tidak tertutup nav bar sistem
+    backgroundColor: "#000000", // warna hitam untuk menyatu dengan sistem nav bar
   },
 });
 

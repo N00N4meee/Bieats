@@ -4,19 +4,30 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  Platform,
-  StatusBar,
   TouchableOpacity,
+  Alert,
 } from "react-native";
 import CheckoutItem from "./CheckoutItem";
 import OrderSummary from "./OrderSummary";
+import Header from "../HeadbarNavbar/Headbar";
+import PromoContainer from "./PromoContainer";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { Ionicons } from "@expo/vector-icons";
-import { useCart } from "../CartContext/CartContext";
-import { useOrders } from "../OrderContext/OrderContext";
-import { useMenu } from "../MenuContext/MenuContext";
+import { useCart } from "../../data/CartContext";
+import { useOrders } from "../../data/OrderContext";
+import { useMenu } from "../../data/MenuContext";
 import Color from "../../config/color";
+
+const timeOptions = [20, 25, 30, 35, 40, 45, 50, 55, 60];
+
+const couponList = [
+  { id: "DISKON10", label: "Diskon 10% (min. Rp20.000)", min: 20000, percent: 10 },
+  { id: "DISKON20", label: "Diskon 20% (min. Rp50.000)", min: 50000, percent: 20 },
+];
+
+const manualPromoCodes = [
+  { code: "HEMAT30", label: "Diskon 30% (min. Rp70.000)", min: 70000, percent: 30 },
+];
 
 type RootStackParamList = {
   Home: undefined;
@@ -29,8 +40,6 @@ type RootStackParamList = {
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, "Checkout">;
 
-const timeOptions = [20, 25, 30, 35, 40, 45, 50, 55, 60];
-
 const Checkout = () => {
   const navigation = useNavigation<NavigationProp>();
   const { cart, clearCart, updateCartItem } = useCart();
@@ -41,10 +50,13 @@ const Checkout = () => {
   const [pickupDelay, setPickupDelay] = React.useState(20);
   const [pickupTime, setPickupTime] = React.useState("");
 
+  const [selectedCoupon, setSelectedCoupon] = React.useState<string | null>(null);
+  const [promoCode, setPromoCode] = React.useState("");
+  const [validPromo, setValidPromo] = React.useState<{ percent: number } | null>(null);
+
   const timeoutRef = React.useRef<NodeJS.Timeout | null>(null);
   const intervalRef = React.useRef<NodeJS.Timeout | null>(null);
 
-  // Sync pickup time dengan waktu sistem (pergantian menit)
   React.useEffect(() => {
     const updatePickupTime = () => {
       setPickupTime(
@@ -55,15 +67,14 @@ const Checkout = () => {
       );
     };
 
-    updatePickupTime(); // update langsung saat mount atau pickupDelay berubah
+    updatePickupTime();
 
     const now = new Date();
-    const msUntilNextMinute =
-      60000 - (now.getSeconds() * 1000 + now.getMilliseconds());
+    const msUntilNextMinute = 60000 - (now.getSeconds() * 1000 + now.getMilliseconds());
 
     timeoutRef.current = setTimeout(() => {
-      updatePickupTime(); // update di awal menit berikutnya
-      intervalRef.current = setInterval(updatePickupTime, 60000); // update setiap menit
+      updatePickupTime();
+      intervalRef.current = setInterval(updatePickupTime, 60000);
     }, msUntilNextMinute);
 
     return () => {
@@ -72,6 +83,30 @@ const Checkout = () => {
     };
   }, [pickupDelay]);
 
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const couponDiscount = couponList.find(
+    (c) => c.id === selectedCoupon && subtotal >= c.min
+  )?.percent || 0;
+  const promoDiscount = validPromo?.percent || 0;
+  const totalDiscountPercent = couponDiscount + promoDiscount;
+  const discountAmount = Math.floor((subtotal * totalDiscountPercent) / 100);
+
+  const serviceFee = 2000;
+  const tax = Math.floor(subtotal * 0.1);
+  const total = subtotal + tax + serviceFee - discountAmount;
+
+  const handleValidatePromo = () => {
+    const formattedCode = promoCode.trim().toUpperCase();
+    const found = manualPromoCodes.find((p) => p.code === formattedCode);
+    if (found && subtotal >= found.min) {
+      setValidPromo({ percent: found.percent });
+      Alert.alert("Berhasil!", `Kode ${formattedCode} berhasil digunakan.`, [{ text: "OK" }]);
+    } else {
+      setValidPromo(null);
+      Alert.alert("Gagal", "Kode tidak valid atau subtotal belum mencukupi.", [{ text: "OK" }]);
+    }
+  };
+
   const handlePlaceOrder = () => {
     if (cart.length === 0) return;
 
@@ -79,22 +114,18 @@ const Checkout = () => {
       decreaseStock(item.id, item.quantity);
     });
 
-    addOrder(cart, pickupTime);
+    addOrder(cart, pickupTime, total); // ✅ Sertakan total
     clearCart();
     navigation.navigate("Waiting");
   };
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity
-        onPress={() => navigation.goBack()}
-        style={styles.backButton}
-      >
-        <Ionicons name="arrow-back" size={24} color="white" />
-      </TouchableOpacity>
-      <View style={styles.header}>
-        <Text style={styles.headerText}>Checkout</Text>
-      </View>
+      <Header
+        title="Checkout"
+        showBackButton
+        onBackPress={() => navigation.goBack()}
+      />
 
       <ScrollView style={styles.scrollView}>
         <View style={styles.itemsContainer}>
@@ -120,40 +151,41 @@ const Checkout = () => {
             {timeOptions.map((time) => (
               <TouchableOpacity
                 key={time}
-                style={[
-                  styles.timeButton,
-                  pickupDelay === time && styles.selectedTimeButton,
-                ]}
+                style={[styles.timeButton, pickupDelay === time && styles.selectedTimeButton]}
                 onPress={() => setPickupDelay(time)}
               >
                 <Text
-                  style={[
-                    styles.timeButtonText,
-                    pickupDelay === time && styles.selectedTimeButtonText,
-                  ]}
+                  style={[styles.timeButtonText, pickupDelay === time && styles.selectedTimeButtonText]}
                 >
                   +{time} menit
                 </Text>
               </TouchableOpacity>
             ))}
           </View>
+          <View style={styles.pickupTimeDisplay}>
+            <Text style={styles.pickupTimeLabel}>Estimasi Siap:</Text>
+            <Text style={styles.pickupTimeValue}>{pickupTime}</Text>
+          </View>
         </View>
 
+        <PromoContainer
+          subtotal={subtotal}
+          selectedCoupon={selectedCoupon}
+          setSelectedCoupon={setSelectedCoupon}
+          promoCode={promoCode}
+          setPromoCode={setPromoCode}
+          onValidatePromo={handleValidatePromo}
+        />
+
         <OrderSummary
-          subtotal={cart.reduce(
-            (sum, item) => sum + item.price * item.quantity,
-            0
-          )}
-          serviceFee={2000}
-          total={
-            cart.reduce((sum, item) => sum + item.price * item.quantity, 0) +
-            2000
-          }
+          subtotal={subtotal}
+          serviceFee={serviceFee}
           pickupTime={pickupTime}
           paymentMethod={selectedPayment}
-          onPaymentChange={setSelectedPayment}
           onPlaceOrder={handlePlaceOrder}
           isCartEmpty={cart.length === 0}
+          discount={discountAmount}
+          onPaymentChange={setSelectedPayment}
         />
       </ScrollView>
     </View>
@@ -163,26 +195,7 @@ const Checkout = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Color.white,
-  },
-  backButton: {
-    position: "absolute",
-    top: Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 10 : 20,
-    left: 10,
-    padding: 10,
-    zIndex: 10,
-  },
-  header: {
-    paddingTop:
-      Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 20 : 0,
-    backgroundColor: Color.primary,
-    padding: 20,
-    alignItems: "center",
-  },
-  headerText: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: Color.white,
+    backgroundColor: Color.background,
   },
   scrollView: {
     flex: 1,
@@ -217,21 +230,36 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: Color.blue,
+    borderColor: Color.primary,
     marginBottom: 8,
     width: "30%",
     alignItems: "center",
   },
   selectedTimeButton: {
-    backgroundColor: Color.abu,
+    backgroundColor: Color.primary,
   },
   timeButtonText: {
     fontSize: 14,
-    color: Color.blue,
+    color: Color.primary,
     fontWeight: "500",
   },
   selectedTimeButtonText: {
     color: "white",
+  },
+  pickupTimeDisplay: {
+    marginTop: 10,
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  pickupTimeLabel: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: Color.black,
+  },
+  pickupTimeValue: {
+    fontSize: 14,
+    color: Color.primary,
+    fontWeight: "bold",
   },
 });
 

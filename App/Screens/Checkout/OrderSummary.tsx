@@ -11,7 +11,6 @@ import {
 import Color from "../../config/color";
 
 interface OrderSummaryProps {
-  total: number;
   subtotal: number;
   serviceFee: number;
   pickupTime: string;
@@ -19,6 +18,7 @@ interface OrderSummaryProps {
   onPlaceOrder: () => void;
   onPaymentChange: (method: string) => void;
   isCartEmpty: boolean;
+  discount: number;
 }
 
 const paymentMethods = [
@@ -29,7 +29,6 @@ const paymentMethods = [
 ];
 
 const OrderSummary: React.FC<OrderSummaryProps> = ({
-  total,
   subtotal,
   serviceFee,
   pickupTime,
@@ -37,8 +36,11 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
   onPlaceOrder,
   onPaymentChange,
   isCartEmpty,
+  discount,
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
+  const tax = Math.floor(subtotal * 0.1);
+  const total = subtotal + serviceFee + tax - discount;
 
   return (
     <View style={styles.container}>
@@ -49,16 +51,25 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
           <Text style={styles.detailValue}>Rp {subtotal.toLocaleString()}</Text>
         </View>
         <View style={styles.detailRow}>
-          <Text style={styles.detailLabel}>Service Fee</Text>
-          <Text style={styles.detailValue}>
-            Rp {serviceFee.toLocaleString()}
-          </Text>
+          <Text style={styles.detailLabel}>Tax (10%)</Text>
+          <Text style={styles.detailValue}>Rp {tax.toLocaleString()}</Text>
         </View>
+        <View style={styles.detailRow}>
+          <Text style={styles.detailLabel}>Service Fee</Text>
+          <Text style={styles.detailValue}>Rp {serviceFee.toLocaleString()}</Text>
+        </View>
+        {discount > 0 && (
+          <View style={styles.detailRow}>
+            <Text style={styles.detailLabel}>Discount</Text>
+            <Text style={styles.detailValue}>- Rp {discount.toLocaleString()}</Text>
+          </View>
+        )}
         <View style={styles.totalContainer}>
           <Text style={styles.totalText}>Total</Text>
           <Text style={styles.totalAmount}>Rp {total.toLocaleString()}</Text>
         </View>
       </View>
+
       <View style={styles.pickupTimeContainer}>
         <Text style={styles.pickupTimeText}>Pick-up Time</Text>
         <TextInput
@@ -67,6 +78,7 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
           editable={false}
         />
       </View>
+
       <View style={styles.paymentContainer}>
         <Text style={styles.paymentText}>Payment Method</Text>
         <TouchableOpacity
@@ -74,10 +86,10 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
           onPress={() => setModalVisible(true)}
         >
           <Text style={styles.dropdownButtonText}>
-            {paymentMethods.find((m) => m.id === paymentMethod)?.label ||
-              "Select Payment"}
+            {paymentMethods.find((m) => m.id === paymentMethod)?.label || "Select Payment"}
           </Text>
         </TouchableOpacity>
+
         <Modal visible={modalVisible} transparent animationType="slide">
           <View style={styles.modalOverlay}>
             <View style={styles.modalContainer}>
@@ -106,6 +118,7 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
           </View>
         </Modal>
       </View>
+
       <TouchableOpacity
         onPress={onPlaceOrder}
         style={[
@@ -188,6 +201,7 @@ const styles = StyleSheet.create({
     padding: 8,
     borderRadius: 8,
     fontSize: 14,
+    marginLeft: 8,
   },
   paymentContainer: {
     marginBottom: 16,

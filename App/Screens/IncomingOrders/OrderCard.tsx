@@ -6,7 +6,8 @@ import Color from "../../config/color";
 interface OrderItemType {
   name: string;
   quantity: number;
-  price: string;
+  price: number;
+  note?: string;
 }
 
 interface OrderCardProps {
@@ -31,7 +32,7 @@ const OrderCard: React.FC<OrderCardProps> = ({
   onReject,
 }) => {
   const totalPrice = items.reduce(
-    (sum, item) => sum + item.quantity * parseFloat(item.price),
+    (sum, item) => sum + item.quantity * item.price,
     0
   );
 
@@ -72,11 +73,15 @@ const OrderCard: React.FC<OrderCardProps> = ({
 
       <View style={styles.itemsContainer}>
         {items.map((item, index) => (
-          <OrderItem
-            key={index}
-            name={`${item.quantity}x ${item.name}`}
-            price={formatRupiah(parseFloat(item.price))}
-          />
+          <View key={index} style={{ marginBottom: 8 }}>
+            <OrderItem
+              name={`${item.quantity}x ${item.name}`}
+              price={formatRupiah(item.price)}
+            />
+            {item.note ? (
+              <Text style={styles.noteText}>Note: {item.note}</Text>
+            ) : null}
+          </View>
         ))}
       </View>
 
@@ -128,7 +133,7 @@ const styles = StyleSheet.create({
   orderText: {
     fontWeight: "bold",
     color: Color.black,
-    fontSize: 20
+    fontSize: 20,
   },
   statusBadge: {
     paddingHorizontal: 8,
@@ -192,8 +197,13 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   pickupTimeValue: {
-    
     color: Color.black,
+  },
+  noteText: {
+    fontStyle: "italic",
+    color: "gray",
+    marginLeft: 8,
+    marginTop: 2,
   },
 });
 

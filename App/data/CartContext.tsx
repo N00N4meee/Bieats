@@ -1,5 +1,5 @@
 import React, { createContext, useState, useContext, ReactNode } from "react";
-import { useMenu } from "../MenuContext/MenuContext";
+import { useMenu } from "./MenuContext";
 
 export type CartItem = {
   id: number;
@@ -7,6 +7,7 @@ export type CartItem = {
   price: number;
   quantity: number;
   image: any;
+  note?: string;
 };
 
 type CartContextType = {
@@ -14,9 +15,11 @@ type CartContextType = {
   addToCart: (item: CartItem) => void;
   removeFromCart: (id: number) => void;
   updateCartItem: (id: number, quantity: number) => void;
+  updateCartItemNote: (id: number, note: string) => void;
+  setCartItemNote: (id: number, note: string) => void;
   getCartItemQuantity: (id: number) => number;
   getTotalPrice: () => number;
-  getTotalItems: () => number; // ← baru ditambahkan
+  getTotalItems: () => number;
   clearCart: () => void;
 };
 
@@ -71,6 +74,40 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
+  const updateCartItemNote = (id: number, note: string) => {
+    setCart((prevCart) =>
+      prevCart.map((item) =>
+        item.id === id ? { ...item, note } : item
+      )
+    );
+  };
+
+  const setCartItemNote = (id: number, note: string) => {
+    const menuItem = menuItems.find((m) => m.id === id);
+    setCart((prevCart) => {
+      const existingItem = prevCart.find((item) => item.id === id);
+      if (existingItem) {
+        return prevCart.map((item) =>
+          item.id === id ? { ...item, note } : item
+        );
+      } else if (menuItem) {
+        return [
+          ...prevCart,
+          {
+            id: menuItem.id,
+            name: menuItem.name,
+            price: menuItem.price,
+            quantity: 0,
+            image: menuItem.image,
+            note,
+          },
+        ];
+      } else {
+        return prevCart;
+      }
+    });
+  };
+
   const getCartItemQuantity = (id: number) => {
     const item = cart.find((i) => i.id === id);
     return item ? item.quantity : 0;
@@ -93,6 +130,8 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         addToCart,
         removeFromCart,
         updateCartItem,
+        updateCartItemNote,
+        setCartItemNote,
         getCartItemQuantity,
         getTotalPrice,
         getTotalItems,

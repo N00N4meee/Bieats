@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View, FlatList, StyleSheet } from "react-native";
-import CanteenHeader from "./CanteenHeader";
+import { useNavigation } from "@react-navigation/native";
+import Header from "../HeadbarNavbar/Headbar";
 import CanteenCard from "./CanteenCard";
 import Color from "../../config/color";
 
@@ -33,9 +34,19 @@ const canteenData: CanteenItem[] = [
 ];
 
 const AvailableCanteen: React.FC = () => {
+  const navigation = useNavigation<any>();
+
+  const handleBackPress = () => {
+    navigation.navigate("Home"); // pastikan "Home" adalah nama route di navigator-mu
+  };
+
   return (
     <View style={styles.container}>
-      <CanteenHeader />
+      <Header
+        title="Available Canteen"
+        showBackButton={true}
+        onBackPress={handleBackPress}
+      />
       <FlatList
         data={canteenData}
         keyExtractor={(item) => item.id}
@@ -56,7 +67,7 @@ const AvailableCanteen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Color.semiWhite,
+    backgroundColor: Color.background,
   },
   listContainer: {
     paddingHorizontal: 16,

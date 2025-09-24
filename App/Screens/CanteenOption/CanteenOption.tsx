@@ -56,7 +56,7 @@ const AvailableCanteen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Color.semiWhite,
+    backgroundColor: Color.background,
   },
   listContainer: {
     paddingHorizontal: 16,

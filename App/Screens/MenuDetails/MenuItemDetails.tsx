@@ -5,27 +5,31 @@ import {
   Image,
   TouchableOpacity,
   StyleSheet,
-  Platform,
-  StatusBar,
   Alert,
+  TextInput,
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { Ionicons } from "@expo/vector-icons";
 import IngredientItem from "./IngredientItem";
-import { useCart } from "../CartContext/CartContext";
+import { useCart } from "../../data/CartContext";
 import Color from "../../config/color";
+import Header from "../HeadbarNavbar/Headbar";
 
 const MenuItemDetails = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const { addToCart, updateCartItem, getCartItemQuantity } = useCart();
-
+  const { addToCart, updateCartItem, updateCartItemNote, setCartItemNote, getCartItemQuantity, cart } = useCart();
   const { item } = route.params;
+
   const [quantity, setQuantity] = React.useState(0);
+  const [note, setNote] = React.useState("");
 
   React.useEffect(() => {
     setQuantity(getCartItemQuantity(item.id));
-  }, [getCartItemQuantity, item.id]);
+    const existingItem = cart.find((i) => i.id === item.id);
+    if (existingItem?.note) {
+      setNote(existingItem.note);
+    }
+  }, [getCartItemQuantity, cart, item.id]);
 
   const handleAddToCart = () => {
     const currentQty = getCartItemQuantity(item.id);
@@ -38,10 +42,11 @@ const MenuItemDetails = () => {
     const newQuantity = currentQty + 1;
 
     if (currentQty === 0) {
-      addToCart({ ...item, quantity: 1 });
+      addToCart({ ...item, quantity: 1, note });
       setQuantity(1);
     } else {
       updateCartItem(item.id, newQuantity);
+      updateCartItemNote(item.id, note);
       setQuantity(newQuantity);
     }
   };
@@ -51,16 +56,11 @@ const MenuItemDetails = () => {
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity
-        onPress={() => navigation.goBack()}
-        style={styles.backButton}
-      >
-        <Ionicons name="arrow-back" size={24} color="white" />
-      </TouchableOpacity>
-
-      <View style={styles.header}>
-        <Text style={styles.headerText}>{item.name}</Text>
-      </View>
+      <Header
+        title={item.name}
+        showBackButton
+        onBackPress={() => navigation.goBack()}
+      />
 
       <View style={styles.imageContainer}>
         <Image source={item.image} style={styles.image} resizeMode="cover" />
@@ -70,6 +70,17 @@ const MenuItemDetails = () => {
         <Text style={styles.title}>{item.name}</Text>
         <Text style={styles.stock}>Stock: {item.stock - quantity}</Text>
         <Text style={styles.price}>Rp {item.price.toLocaleString()}</Text>
+
+        <Text style={styles.subtitle}>Catatan:</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Contoh: Tidak pakai sambal"
+          value={note}
+          onChangeText={(text) => {
+            setNote(text);
+            setCartItemNote(item.id, text); // ✅ disimpan bahkan sebelum item ditambahkan
+          }}
+        />
 
         <Text style={styles.subtitle}>Bahan yang digunakan:</Text>
         <View style={styles.ingredientsContainer}>
@@ -111,25 +122,6 @@ const MenuItemDetails = () => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Color.white },
-  backButton: {
-    position: "absolute",
-    top: Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 10 : 20,
-    left: 10,
-    padding: 10,
-    zIndex: 10,
-  },
-  header: {
-    paddingTop:
-      Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 20 : 0,
-    backgroundColor: Color.primary,
-    padding: 16,
-    alignItems: "center",
-  },
-  headerText: {
-    color: Color.white,
-    fontSize: 18,
-    fontWeight: "bold",
-  },
   imageContainer: {
     alignItems: "center",
     marginVertical: 10,
@@ -189,6 +181,13 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginTop: 10,
     textAlign: "center"
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 15,
   },
 });
 

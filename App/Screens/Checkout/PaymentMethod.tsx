@@ -1,83 +1,119 @@
-import * as React from "react";
-import { View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
+import React from "react";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import Color from "../../config/color";
 
-const paymentMethods = [
-  { id: "bipay", name: "BiPay", logo: "https://example.com/bipay.png" },
-  { id: "paypal", name: "PayPal", logo: "https://example.com/paypal.png" },
-  { id: "gopay", name: "GoPay", logo: "https://example.com/gopay.png" },
-  { id: "ovo", name: "OVO", logo: "https://example.com/ovo.png" },
-];
+interface OrderSummaryProps {
+  subtotal: number;
+  serviceFee: number;
+  pickupTime: string;
+  paymentMethod: string;
+  onPlaceOrder: () => void;
+  isCartEmpty: boolean;
+  discount: number;
+}
 
-const PaymentMethod: React.FC<{
-  onSelect: (method: string) => void;
-  selectedMethod: string;
-}> = ({ onSelect, selectedMethod }) => {
+const OrderSummary: React.FC<OrderSummaryProps> = ({
+  subtotal,
+  serviceFee,
+  pickupTime,
+  paymentMethod,
+  onPlaceOrder,
+  isCartEmpty,
+  discount,
+}) => {
+  const tax = Math.floor(subtotal * 0.1);
+  const total = subtotal + tax + serviceFee - discount;
+
   return (
-    <View>
-      {paymentMethods.map((method) => (
-        <TouchableOpacity
-          key={method.id}
-          style={styles.container}
-          onPress={() => onSelect(method.id)}
-        >
-          <View style={styles.radioContainer}>
-            <View style={styles.radioBorder}>
-              {selectedMethod === method.id && (
-                <View style={styles.radioInner} />
-              )}
-            </View>
-            <Text style={styles.paymentText}>{method.name}</Text>
+    <View style={styles.container}>
+      <View style={styles.paymentDetailsContainer}>
+        <Text style={styles.sectionTitle}>Payment Details</Text>
+        <View style={styles.detailRow}>
+          <Text style={styles.detailLabel}>Subtotal</Text>
+          <Text style={styles.detailValue}>Rp {subtotal.toLocaleString()}</Text>
+        </View>
+        <View style={styles.detailRow}>
+          <Text style={styles.detailLabel}>Tax (10%)</Text>
+          <Text style={styles.detailValue}>Rp {tax.toLocaleString()}</Text>
+        </View>
+        <View style={styles.detailRow}>
+          <Text style={styles.detailLabel}>Service Fee</Text>
+          <Text style={styles.detailValue}>Rp {serviceFee.toLocaleString()}</Text>
+        </View>
+        {discount > 0 && (
+          <View style={styles.detailRow}>
+            <Text style={styles.detailLabel}>Discount</Text>
+            <Text style={styles.detailValue}>- Rp {discount.toLocaleString()}</Text>
           </View>
-          <Image
-            source={{ uri: method.logo }}
-            style={styles.logo}
-            resizeMode="contain"
-          />
-        </TouchableOpacity>
-      ))}
+        )}
+        <View style={styles.detailRow}>
+          <Text style={styles.detailLabel}>Pickup Time</Text>
+          <Text style={styles.detailValue}>{pickupTime}</Text>
+        </View>
+        <View style={styles.detailRow}>
+          <Text style={styles.detailLabel}>Payment Method</Text>
+          <Text style={styles.detailValue}>{paymentMethod.toUpperCase()}</Text>
+        </View>
+        <View style={styles.totalContainer}>
+          <Text style={styles.totalText}>Total</Text>
+          <Text style={styles.totalAmount}>Rp {total.toLocaleString()}</Text>
+        </View>
+      </View>
+
+      <TouchableOpacity
+        onPress={onPlaceOrder}
+        style={[styles.placeOrderButton, isCartEmpty && { backgroundColor: "#ccc" }]}
+        disabled={isCartEmpty}
+      >
+        <Text style={styles.placeOrderButtonText}>Place Order</Text>
+      </TouchableOpacity>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
+    backgroundColor: Color.primary,
+    padding: 16,
+    margin: 16,
+    borderRadius: 8,
+  },
+  paymentDetailsContainer: {
+    backgroundColor: Color.white,
+    padding: 16,
+    borderRadius: 8,
+    marginBottom: 16,
+  },
+  sectionTitle: { fontSize: 16, fontWeight: "bold", marginBottom: 8 },
+  detailRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    padding: 12,
-    backgroundColor: "white",
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    marginBottom: 8,
+    marginBottom: 4,
   },
-  radioContainer: {
+  detailLabel: { fontSize: 14, color: Color.abuMuda },
+  detailValue: { fontSize: 14, fontWeight: "bold", color: Color.black },
+  totalContainer: {
     flexDirection: "row",
+    justifyContent: "space-between",
+    borderTopWidth: 1,
+    borderTopColor: Color.abu,
+    paddingTop: 8,
+    marginTop: 8,
+  },
+  totalText: { fontSize: 16, fontWeight: "bold" },
+  totalAmount: { fontSize: 16, fontWeight: "bold" },
+  placeOrderButton: {
+    backgroundColor: Color.white,
+    padding: 16,
+    borderRadius: 8,
     alignItems: "center",
+    marginTop: 12,
   },
-  radioBorder: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: Color.blue,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 8,
-  },
-  radioInner: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: Color.blue,
-  },
-  paymentText: {
-    fontWeight: "500",
-  },
-  logo: {
-    width: 32,
-    height: 32,
+  placeOrderButtonText: {
+    color: Color.black,
+    fontSize: 16,
+    fontWeight: "bold",
   },
 });
 
-export default PaymentMethod;
+export default OrderSummary;

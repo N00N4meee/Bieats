@@ -1,20 +1,17 @@
 import React from "react";
 import {
   View,
-  Text,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
-  Platform,
-  StatusBar,
+  SafeAreaView, // ditambahkan
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { Ionicons } from "@expo/vector-icons";
 import MenuItem from "./MenuItem";
 import CartSummary from "./CartSummary";
-import { useCart } from "../CartContext/CartContext";
-import { useMenu } from "../MenuContext/MenuContext";
+import { useCart } from "../../data/CartContext";
+import { useMenu } from "../../data/MenuContext";
 import Color from "../../config/color";
+import Header from "../HeadbarNavbar/Headbar";
 
 const Menu = () => {
   const navigation = useNavigation();
@@ -29,13 +26,12 @@ const Menu = () => {
   }, [getTotalPrice, getTotalItems]);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="white" />
-        </TouchableOpacity>
-        <Text style={styles.headerText}>Bubur Ayam Pak Yono</Text>
-      </View>
+    <SafeAreaView style={styles.container}>
+      <Header
+        title="Bubur Ayam Pak Yono"
+        showBackButton
+        onBackPress={() => navigation.goBack()}
+      />
 
       <ScrollView contentContainerStyle={styles.menuContainer}>
         {menuItems.map((item) => (
@@ -44,36 +40,14 @@ const Menu = () => {
       </ScrollView>
 
       <CartSummary totalPrice={totalPrice} itemCount={itemCount} />
-    </View>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Color.white,
-  },
-  header: {
-    paddingTop:
-      Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 20 : 40,
-    backgroundColor: Color.primary,
-    paddingBottom: 20,
-    justifyContent: "center",
-    alignItems: "center",
-    position: "relative",
-  },
-  backButton: {
-    position: "absolute",
-    left: 10,
-    top: Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 10 : 10,
-    padding: 10,
-    zIndex: 1,
-  },
-  headerText: {
-    color: Color.white,
-    fontSize: 20,
-    fontWeight: "bold",
-    textAlign: "center",
+    backgroundColor: Color.background,
   },
   menuContainer: {
     flexDirection: "row",

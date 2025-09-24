@@ -12,13 +12,14 @@ import {
   StatusBar,
   Alert,
 } from "react-native";
+import Header from "../HeadbarNavbar/Headbar"
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
-import { useMenu } from "../MenuContext/MenuContext";
+import { useMenu } from "../../data/MenuContext";
 import Color from "../../config/color";
 
 const CanteenMenu = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const {
     menuItems,
     updateMenuPrice,
@@ -94,9 +95,11 @@ const CanteenMenu = () => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerText}>Canteen Menu</Text>
-      </View>
+      <Header
+  title="Canteen Menu"
+  showBackButton
+  onBackPress={() => navigation.goBack()}
+/>
 
       <TouchableOpacity
         style={styles.addButton}
@@ -192,7 +195,7 @@ const CanteenMenu = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Color.white,
+    backgroundColor: Color.background,
   },
   header: {
     paddingTop:
@@ -304,7 +307,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    bottom: 100
+    bottom: 100,
   },
   emptyText: {
     fontSize: 18,

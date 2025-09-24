@@ -21,17 +21,22 @@ const CartSummary: React.FC<CartSummaryProps> = ({ totalPrice, itemCount }) => {
   const navigation = useNavigation<NavigationProp>();
 
   if (itemCount === 0) {
-    return null; // Kalau item kosong, tidak render apapun
+    return null;
   }
 
   return (
-    <TouchableOpacity style={styles.cartContainer} onPress={() => navigation.navigate("Checkout")}>
+    <TouchableOpacity
+      style={styles.cartContainer}
+      onPress={() => navigation.navigate("Checkout")}
+    >
       <View style={styles.cartContent}>
         <Image
           source={require("../../assets/Icon/Cart.png")}
           style={styles.cartIcon}
         />
-        <Text style={styles.viewCartText}>Cart • {itemCount.toLocaleString()} Items</Text>
+        <Text style={styles.viewCartText}>
+          Cart • {itemCount.toLocaleString()} Items
+        </Text>
       </View>
       <Text style={styles.totalPriceText}>Rp {totalPrice.toLocaleString()}</Text>
     </TouchableOpacity>
@@ -46,7 +51,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: 12,
     paddingHorizontal: 20,
-    margin: 16,
+    marginHorizontal: 16,
+    marginTop: 16,
+    marginBottom: 32, // tambahan untuk menghindari navigation bar
     borderRadius: 50,
     elevation: 5,
   },

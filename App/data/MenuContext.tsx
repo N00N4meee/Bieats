@@ -14,6 +14,7 @@ type MenuContextType = {
   addMenuItem: (name: string, price: number, stock: number, image: any) => void;
   removeMenuItem: (id: number) => void;
   decreaseStock: (id: number, quantity: number) => void;
+  increaseStock: (id: number, quantity: number) => void;
   updateMenuItem: (id: number, name: string, price: number, stock: number) => void;
 };
 
@@ -23,21 +24,21 @@ const initialMenuItems: MenuItemType[] = [
     name: "Bubur Ayam Biasa",
     price: 15000,
     stock: 10,
-    image: require("../../assets/MenuList/Bubur Ayam.png"),
+    image: require("../assets/MenuList/Bubur Ayam.png"),
   },
   {
     id: 2,
     name: "Bubur Ayam Jumbo",
     price: 20000,
     stock: 10,
-    image: require("../../assets/MenuList/Bubur Ayam.png"),
+    image: require("../assets/MenuList/Bubur Ayam.png"),
   },
   {
     id: 3,
     name: "Bubur Ayam Spesial",
     price: 25000,
     stock: 10,
-    image: require("../../assets/MenuList/Bubur Ayam.png"),
+    image: require("../assets/MenuList/Bubur Ayam.png"),
   },
 ];
 
@@ -97,6 +98,16 @@ export const MenuProvider = ({ children }: { children: React.ReactNode }) => {
     );
   };
 
+  const increaseStock = (id: number, quantity: number) => {
+    setMenuItems((prevMenu) =>
+      prevMenu.map((item) =>
+        item.id === id
+          ? { ...item, stock: item.stock + quantity }
+          : item
+      )
+    );
+  };
+
   return (
     <MenuContext.Provider
       value={{
@@ -105,7 +116,8 @@ export const MenuProvider = ({ children }: { children: React.ReactNode }) => {
         addMenuItem,
         removeMenuItem,
         decreaseStock,
-        updateMenuItem, // <- pastikan ini disertakan di sini
+        updateMenuItem,
+        increaseStock, // ✅ dimasukkan ke dalam provider
       }}
     >
       {children}

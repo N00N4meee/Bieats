@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { useCart } from "../CartContext/CartContext";
+import { useCart } from "../../data/CartContext";
 import Color from "../../config/color";
 
 const MenuItem = ({ item }) => {

@@ -16,7 +16,7 @@ const MenuDetailed = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Color.white },
+  container: { flex: 1, backgroundColor: Color.background, },
   innerContainer: { padding: 16 },
 });
 

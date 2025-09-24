@@ -14,7 +14,6 @@ const CanteenHeader: React.FC = () => {
     <View style={styles.header}>
       <View style={styles.textContainer}>
         <Text style={styles.title}>Available Canteen</Text>
-        <Text style={styles.subtitle}>Choose what you desire</Text>
       </View>
       <Image
         source={require("../../assets/Logo/Logo.png")}
